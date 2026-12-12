@@ -1,0 +1,40 @@
+services:
+    laravel.test:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        ports:
+            - '${APP_PORT:-8000}:80'
+        environment:
+            COMPOSER_PROCESS_TIMEOUT: 0
+        volumes:
+            - '.:/var/www/html'
+            - 'vendor-data:/var/www/html/vendor'
+            - 'node-data:/var/www/html/node_modules'
+        networks:
+            - sail
+        depends_on:
+            - mysql
+    mysql:
+        image: 'mysql:8.0'
+        ports:
+            - '${FORWARD_DB_PORT:-3306}:3306'
+        environment:
+            MYSQL_ROOT_PASSWORD: '${DB_PASSWORD}'
+            MYSQL_DATABASE: '${DB_DATABASE}'
+            MYSQL_USER: '${DB_USERNAME}'
+            MYSQL_PASSWORD: '${DB_PASSWORD}'
+        volumes:
+            - 'sail-mysql:/var/lib/mysql'
+        networks:
+            - sail
+networks:
+    sail:
+        driver: bridge
+volumes:
+    sail-mysql:
+        driver: local
+    vendor-data:
+        driver: local
+    node-data:
+        driver: local
